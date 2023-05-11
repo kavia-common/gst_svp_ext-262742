@@ -20,13 +20,12 @@
 #include "gst_svp_meta_private.h"
 #include "gst_svp_logging.h"
 
-// Default implementation forward declaration
-uint32_t svp_allocate_secure_buffers_impl_default(void** ppInBuf, void** ppOutBuf, const uint8_t* pInData, const size_t nDataLen);
-uint32_t svp_release_secure_buffers_impl_default(void* pInBuf, void* pOutBuf, uint8_t* pDataOut, size_t nDataOutMax, void* pContext);
-
 static struct {
     svp_allocate_secure_buffers_t   svp_allocate_secure_buffers;
     svp_release_secure_buffers_t    svp_release_secure_buffers;
+
+    svp_set_context_flag_t svp_context_set_v3;
+    svp_get_context_flag_t svp_context_get_v3;
 }s_gst_svp_context;
 
 void  __attribute__((weak)) gst_svp_init_device_context()
@@ -36,6 +35,9 @@ void  __attribute__((weak)) gst_svp_init_device_context()
     LOG(eTrace, "gst_svp_init_device_context not implemented for this device\n");
 }
 
+void svp_context_set_secapi_v3_default(void * pContext, const gboolean wantV3);
+gboolean svp_context_get_secapi_v3_default(void * pContext);
+
 static void __attribute__((constructor)) gst_svp_init();
 static void __attribute__((destructor)) gst_svp_terminate();
 
@@ -43,8 +45,11 @@ static void __attribute__((destructor)) gst_svp_terminate();
 //  using __attribute__((constructor))
 static void gst_svp_init()
 {
-    s_gst_svp_context.svp_allocate_secure_buffers = &svp_allocate_secure_buffers_impl_default;
-    s_gst_svp_context.svp_release_secure_buffers = &svp_release_secure_buffers_impl_default;
+    svp_allocate_secure_buffers_set(&svp_allocate_secure_buffers_v2_impl_default);
+    svp_release_secure_buffers_set(&svp_release_secure_buffers_v2_impl_default);
+
+    svp_set_context_v3_set(&svp_context_set_secapi_v3_default);
+    svp_get_context_v3_set(&svp_context_get_secapi_v3_default);
 
     gst_svp_init_device_context();
 }
@@ -140,16 +145,26 @@ gboolean gst_buffer_append_init_metadata(GstBuffer * buffer)
     return  gst_buffer_append_init_metadata_impl(buffer);
 }
 
-uint32_t svp_allocate_secure_buffers(void** ppInBuf, void** ppOutBuf, const uint8_t* pInData, const size_t nDataLen)
+uint32_t svp_allocate_secure_buffers(void* pContext, void** ppInBuf, void** ppOutBuf, const uint8_t* pInData, const size_t nDataLen)
 {
     RDKPerf perf(__FUNCTION__);
-    return s_gst_svp_context.svp_allocate_secure_buffers(ppInBuf, ppOutBuf, pInData, nDataLen);
+    return s_gst_svp_context.svp_allocate_secure_buffers(pContext, ppInBuf, ppOutBuf, pInData, nDataLen);
 }
 
-uint32_t svp_release_secure_buffers(void* pInBuf, void* pOutBuf, uint8_t* pDataOut, size_t nDataOutMax, void* pContext)
+uint32_t svp_release_secure_buffers(void* pContext, void* pInBuf, void* pOutBuf, uint8_t* pDataOut, size_t nDataOutMax)
 {
     RDKPerf perf(__FUNCTION__);
-    return s_gst_svp_context.svp_release_secure_buffers(pInBuf, pOutBuf, pDataOut, nDataOutMax, pContext);
+    return s_gst_svp_context.svp_release_secure_buffers(pContext, pInBuf, pOutBuf, pDataOut, nDataOutMax);
+}
+
+void svp_context_set_secapi_v3(void * pContext, const gboolean wantV3)
+{
+    s_gst_svp_context.svp_context_set_v3(pContext, wantV3);
+}
+
+gboolean svp_context_get_secapi_v3(void * pContext)
+{
+    return s_gst_svp_context.svp_context_get_v3(pContext);
 }
 
 void svp_allocate_secure_buffers_set(svp_allocate_secure_buffers_t pFunc)
@@ -162,3 +177,23 @@ void svp_release_secure_buffers_set(svp_release_secure_buffers_t pFunc)
     s_gst_svp_context.svp_release_secure_buffers = pFunc;
 }
 
+void svp_set_context_v3_set(svp_set_context_flag_t pFunc)
+{
+    s_gst_svp_context.svp_context_set_v3 = pFunc;
+}
+
+void svp_get_context_v3_set(svp_get_context_flag_t pFunc)
+{
+    s_gst_svp_context.svp_context_get_v3 = pFunc;
+}
+
+void svp_context_set_secapi_v3_default(void * pContext, const gboolean wantV3)
+{
+    LOG(eWarning, "svp_context_set_secapi_v3 is not implemented for this platform\n");
+}
+
+gboolean svp_context_get_secapi_v3_default(void * pContext)
+{
+    LOG(eWarning, "svp_context_get_secapi_v3 is not implemented for this platform, returning false\n");
+    return false;
+}

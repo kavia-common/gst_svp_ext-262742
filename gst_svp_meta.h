@@ -28,6 +28,7 @@
 #include <gst/base/gstbytereader.h>
 
 #include "gst_svp_performance.h"
+#include "gst_svp_header.h"
 
 // #include "sec_security.h"       // Sec_OpaqueBufferHandle
 // #include "sec_security_datatype.h" 
@@ -51,11 +52,6 @@ typedef enum context_type_e {
     Client,
     InProcess
 } context_type;
-
-typedef enum TokenType_e {
-    InPlace = 0,
-    Handle  = 1
-} TokenType;
 
 typedef enum media_type_e
 {
@@ -94,8 +90,11 @@ gboolean svp_buffer_free_token(void *token);
 gboolean svp_pipeline_buffers_available(void * pContext, media_type mediaType);
 gboolean gst_buffer_append_init_metadata(GstBuffer * buffer);
 
-uint32_t svp_allocate_secure_buffers(void** ppInBuf, void** ppOutBuf, const uint8_t* pInData, const size_t nDataLen);
-uint32_t svp_release_secure_buffers(void* pInBuf, void* pOutBuf, uint8_t* pDataOut, size_t nDataOutMax, void* pContext);
+uint32_t svp_allocate_secure_buffers(void* pContext, void** ppInBuf, void** ppOutBuf, const uint8_t* pInData, const size_t nDataLen);
+uint32_t svp_release_secure_buffers(void* pContext,  void* pInBuf, void* pOutBuf, uint8_t* pDataOut, size_t nDataOutMax);
+
+void svp_context_set_secapi_v3(void * pContext, const gboolean wantV3);
+gboolean svp_context_get_secapi_v3(void * pContext);
 
 G_END_DECLS
 #endif /* __GST_BUFFER_SVP_H__ */

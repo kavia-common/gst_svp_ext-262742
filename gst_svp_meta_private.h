@@ -45,15 +45,29 @@ gboolean svp_buffer_free_token_impl(void *token);
 gboolean svp_pipeline_buffers_available_impl(void * pContext, media_type mediaType);
 gboolean gst_buffer_append_init_metadata_impl(GstBuffer * buffer);
 
-typedef uint32_t (*svp_allocate_secure_buffers_t)(void** ppInBuf, void** ppOutBuf, const uint8_t* pInData, const size_t nDataLen);
-typedef uint32_t (*svp_release_secure_buffers_t)(void* pInBuf, void* pOutBuf, uint8_t* pDataOut, size_t nDataOutMax, void* pContext);
+typedef uint32_t (*svp_allocate_secure_buffers_t)(void* pContext, void** ppInBuf, void** ppOutBuf, const uint8_t* pInData, const size_t nDataLen);
+typedef uint32_t (*svp_release_secure_buffers_t)(void* pContext, void* pInBuf, void* pOutBuf, uint8_t* pDataOut, size_t nDataOutMax);
+
+typedef void (*svp_set_context_flag_t)(void* pContext, const gboolean flag);
+typedef gboolean (*svp_get_context_flag_t)(void* pContext);
 
 void svp_allocate_secure_buffers_set(svp_allocate_secure_buffers_t pFunc);
 void svp_release_secure_buffers_set(svp_release_secure_buffers_t pFunc);
 
+void svp_set_context_v3_set(svp_set_context_flag_t pFunc);
+void svp_get_context_v3_set(svp_get_context_flag_t pFunc);
+
 // Devices may implement this function to register
 // its own specific implementations.
 void gst_svp_init_device_context(void);
+
+uint32_t svp_allocate_secure_buffers_v2_impl_default(void* pContext, void** ppInBuf, void** ppOutBuf, const uint8_t* pInData, const size_t nDataLen);
+uint32_t svp_release_secure_buffers_v2_impl_default(void* pContext, void* pInBuf, void* pOutBuf, uint8_t* pDataOut, size_t nDataOutMax);
+
+#ifdef SECAPI_V3
+uint32_t svp_allocate_secure_buffers_v3_impl_default(void* pContext, void** ppInBuf, void** ppOutBuf, const uint8_t* pInData, const size_t nDataLen);
+uint32_t svp_release_secure_buffers_v3_impl_default(void* pContext, void* pInBuf, void* pOutBuf, uint8_t* pDataOut, size_t nDataOutMax);
+#endif
 
 G_END_DECLS
 #endif /* __GST_BUFFER_SVP_PRIVATE_H__ */
