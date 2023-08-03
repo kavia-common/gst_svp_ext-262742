@@ -40,22 +40,23 @@ uint32_t svp_allocate_secure_buffers_impl_default(void** ppInBuf, void** ppOutBu
 
   LOG(eTrace, "AllocateSecureBuffers Creating SVP Buffers");
 
-  if (ppInBuf != NULL) {
+  if(ppOutBuf != NULL) {
+    sec_res = SecOpaqueBuffer_Malloc( nDataIn, &pDataOut);
+    if( SEC_RESULT_SUCCESS != sec_res )
+    {
+      LOG(eError, "SecOpaqueBuffer_Malloc failed for pDataOut!\n");
+    }
+  }
+
+  if (SEC_RESULT_SUCCESS == sec_res && ppInBuf != NULL) {
     sec_res = SecOpaqueBuffer_Malloc(nDataIn, &pDataIn);
     if( SEC_RESULT_SUCCESS != sec_res )
     {
+      if(pDataOut != NULL) SecOpaqueBuffer_Free(pDataOut);
       LOG(eError, "SecOpaqueBuffer_Malloc failed for pDataIn!\n");
     }
   }
 
-  if(SEC_RESULT_SUCCESS == sec_res && ppOutBuf != NULL) {
-    sec_res = SecOpaqueBuffer_Malloc( nDataIn, &pDataOut);
-    if( SEC_RESULT_SUCCESS != sec_res )
-    {
-      if(pDataIn != NULL) SecOpaqueBuffer_Free(pDataIn);
-      LOG(eError, "SecOpaqueBuffer_Malloc failed for pDataOut!\n");
-    }
-  }
   // Buffers allocated, now copy data into inBuf
   if( SEC_RESULT_SUCCESS == sec_res )
   {
