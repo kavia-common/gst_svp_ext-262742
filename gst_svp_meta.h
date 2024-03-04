@@ -31,7 +31,7 @@
 #include "gst_svp_header.h"
 
 // #include "sec_security.h"       // Sec_OpaqueBufferHandle
-// #include "sec_security_datatype.h" 
+// #include "sec_security_datatype.h"
 
 G_BEGIN_DECLS
 
@@ -95,6 +95,23 @@ uint32_t svp_release_secure_buffers(void* pContext,  void* pInBuf, void* pOutBuf
 
 void svp_context_set_secapi_v3(void * pContext, const gboolean wantV3);
 gboolean svp_context_get_secapi_v3(void * pContext);
+
+/**
+ * Query platform layer to see if memory can be preallocated before decrypt call.
+ *
+ * Typically this returns true when it has been set with gst_svp_context_set_support_memory_preallocation().
+ *
+ * @return true if memory preallocation is supported, false otherwise
+*/
+gboolean gst_svp_context_supports_memory_prealloc(void * pContext);
+
+/**
+ * Allocate/release platform specific secure memory for use in svp header
+ * memory pre-allocation
+ */
+gboolean gst_svp_allocate_sec_mem(void * pContext, uint32_t * handle, const gsize physicalDataSize);
+gboolean gst_svp_release_sec_mem(void * pContext, const uint32_t handle);
+
 
 G_END_DECLS
 #endif /* __GST_BUFFER_SVP_H__ */

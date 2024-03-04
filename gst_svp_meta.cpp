@@ -26,6 +26,11 @@ static struct {
 
     svp_set_context_flag_t svp_context_set_v3;
     svp_get_context_flag_t svp_context_get_v3;
+
+    svp_alloc_sec_mem_t   svp_alloc_sec_mem;
+    svp_release_sec_mem_t svp_release_sec_mem;
+
+    svp_support_mem_prealloc_t svp_support_sec_mem_prealloc;
 }s_gst_svp_context;
 
 void  __attribute__((weak)) gst_svp_init_device_context()
@@ -51,7 +56,33 @@ static void gst_svp_init()
     svp_set_context_v3_set(&svp_context_set_secapi_v3_default);
     svp_get_context_v3_set(&svp_context_get_secapi_v3_default);
 
+    svp_allocate_secure_memory_set(&allocate_sec_mem_default);
+    svp_release_secure_memory_set(&release_sec_mem_default);
+
+    svp_support_mem_prealloc_set(&support_sec_mem_prealloc_default);
+
     gst_svp_init_device_context();
+}
+
+gboolean allocate_sec_mem_default(void * pContext, uint32_t * handle, const gsize physicalDataSize)
+{
+    LOG(eError, "No implementation provided to allocate sec mem");
+    return false;
+}
+
+gboolean release_sec_mem_default(void * pContext, const uint32_t handle)
+{
+    LOG(eError, "No implementation provided to release sec mem");
+    return false;
+}
+
+gboolean support_sec_mem_prealloc_default(void * pContext)
+{
+    /*
+        No log as we expect this to be called during normal runtime
+        and not all platforms will implement this
+    */
+    return false;
 }
 
 // This function is assigned to execute as library unload
@@ -157,6 +188,24 @@ uint32_t svp_release_secure_buffers(void* pContext, void* pInBuf, void* pOutBuf,
     return s_gst_svp_context.svp_release_secure_buffers(pContext, pInBuf, pOutBuf, pDataOut, nDataOutMax);
 }
 
+gboolean gst_svp_context_supports_memory_prealloc(void * pContext)
+{
+    RDKPerf perf(__FUNCTION__);
+    return s_gst_svp_context.svp_support_sec_mem_prealloc(pContext);
+}
+
+gboolean gst_svp_allocate_sec_mem(void * pContext, uint32_t * handle, const gsize physicalDataSize)
+{
+    RDKPerf perf(__FUNCTION__);
+    return s_gst_svp_context.svp_alloc_sec_mem(pContext, handle, physicalDataSize);
+}
+
+gboolean gst_svp_release_sec_mem(void * pContext, const uint32_t handle)
+{
+    RDKPerf perf(__FUNCTION__);
+    return s_gst_svp_context.svp_release_sec_mem(pContext, handle);
+}
+
 void svp_context_set_secapi_v3(void * pContext, const gboolean wantV3)
 {
     s_gst_svp_context.svp_context_set_v3(pContext, wantV3);
@@ -197,3 +246,19 @@ gboolean svp_context_get_secapi_v3_default(void * pContext)
     LOG(eWarning, "svp_context_get_secapi_v3 is not implemented for this platform, returning false\n");
     return false;
 }
+
+void svp_allocate_secure_memory_set(svp_alloc_sec_mem_t pFunc)
+{
+    s_gst_svp_context.svp_alloc_sec_mem = pFunc;
+}
+
+void svp_release_secure_memory_set(svp_release_sec_mem_t pFunc)
+{
+    s_gst_svp_context.svp_release_sec_mem = pFunc;
+}
+
+void svp_support_mem_prealloc_set(svp_support_mem_prealloc_t pFunc)
+{
+    s_gst_svp_context.svp_support_sec_mem_prealloc = pFunc;
+}
+

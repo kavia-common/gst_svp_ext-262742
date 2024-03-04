@@ -29,7 +29,8 @@ G_BEGIN_DECLS
 
 typedef enum TokenType_e {
     InPlace = 0,
-    Handle  = 1
+    Handle  = 1,
+    PreAllocatedHandle = 2
 } TokenType;
 
 typedef enum SecAPIVersion_e {
@@ -40,7 +41,8 @@ typedef enum SecAPIVersion_e {
 typedef enum SvpHeaderField_e {
     Type,
     Version,
-    DataSize
+    DataSize,
+    OutputBuffer
 } SvpHeaderFieldName;
 
 gsize    gst_svp_header_size(void * pContext);
@@ -61,9 +63,10 @@ void gst_svp_write_header(void * pContext, void * const buffer);
  * @param physicalDataSize Physical Size of the data that will be written to the block. For example, this could be
  *                         the size of the handle to the secure buffer that stores the encrypted data, not the amount of
  *                         encrypted data.
+ * @param needSecMemAlloc  If true, secure memory is allocated and the OutputBuffer field is set with the handle.
  * @returns Size of the allocated data
 */
-gsize gst_svp_allocate_data_block(void * pContext, void ** ppData, const gsize encryptedDataSize, const gsize physicalDataSize);
+gsize gst_svp_allocate_data_block(void * pContext, void ** ppData, const gsize encryptedDataSize, const gsize physicalDataSize, const gboolean needSecMemAlloc = false);
 
 void gst_svp_free_data_block(void * pContext, void * pData);
 

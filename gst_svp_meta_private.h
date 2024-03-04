@@ -69,5 +69,18 @@ uint32_t svp_allocate_secure_buffers_v3_impl_default(void* pContext, void** ppIn
 uint32_t svp_release_secure_buffers_v3_impl_default(void* pContext, void* pInBuf, void* pOutBuf, uint8_t* pDataOut, size_t nDataOutMax);
 #endif
 
+typedef gboolean (*svp_alloc_sec_mem_t)(void* pContext, uint32_t * handle, const gsize physicalDataSize);
+typedef gboolean (*svp_release_sec_mem_t)(void* pContext, const uint32_t handle);
+
+void svp_allocate_secure_memory_set(svp_alloc_sec_mem_t pFunc);
+void svp_release_secure_memory_set(svp_release_sec_mem_t pFunc);
+
+gboolean allocate_sec_mem_default(void * pContext, uint32_t * handle, const gsize physicalDataSize);
+gboolean release_sec_mem_default(void * pContext, const uint32_t handle);
+
+typedef gboolean (*svp_support_mem_prealloc_t)(void* pContext);
+void svp_support_mem_prealloc_set(svp_support_mem_prealloc_t pFunc);
+gboolean support_sec_mem_prealloc_default(void * pContext);
+
 G_END_DECLS
 #endif /* __GST_BUFFER_SVP_PRIVATE_H__ */
