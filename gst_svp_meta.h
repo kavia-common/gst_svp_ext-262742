@@ -30,9 +30,6 @@
 #include "gst_svp_performance.h"
 #include "gst_svp_header.h"
 
-// #include "sec_security.h"       // Sec_OpaqueBufferHandle
-// #include "sec_security_datatype.h"
-
 G_BEGIN_DECLS
 
 typedef struct enc_data_chunk enc_chunk_data_t;

@@ -28,11 +28,6 @@
 
 #include <gst/gst.h>
 
-extern "C" {
-#include <sec_security_datatype.h>
-#include <sec_security.h>
-}
-
 #include "gst_svp_logging.h"
 #include "gst_svp_scopedlock.h"
 #include "rdk_perf.h"
@@ -111,36 +106,6 @@ static bool link_function(void* pLibrary, void** ppFunc, const char* szFuncName)
     return true;
 }
 #endif
-
-Sec_Result GstPerf_SecOpaqueBuffer_Malloc(SEC_SIZE bufLength, Sec_OpaqueBufferHandle **handle)
-{
-    RDKPerf perf("SecOpaqueBuffer_Malloc");
-    return SecOpaqueBuffer_Malloc(bufLength, handle);
-}
-
-Sec_Result GstPerf_SecOpaqueBuffer_Write(Sec_OpaqueBufferHandle *handle, SEC_SIZE offset, SEC_BYTE *data, SEC_SIZE length)
-{
-    RDKPerf perf("SecOpaqueBuffer_Write");
-    return SecOpaqueBuffer_Write(handle, offset, data, length);
-}
-
-Sec_Result GstPerf_SecOpaqueBuffer_Free(Sec_OpaqueBufferHandle *handle)
-{
-    RDKPerf perf("SecOpaqueBuffer_Free");
-    return SecOpaqueBuffer_Free(handle);
-}
-
-Sec_Result GstPerf_SecOpaqueBuffer_Release(Sec_OpaqueBufferHandle *handle, Sec_ProtectedMemHandle **svpHandle)
-{
-    RDKPerf perf("SecOpaqueBuffer_Release");
-    return SecOpaqueBuffer_Release(handle, svpHandle);
-}
-
-Sec_Result GstPerf_SecOpaqueBuffer_Copy(Sec_OpaqueBufferHandle *out, SEC_SIZE out_offset, Sec_OpaqueBufferHandle *in, SEC_SIZE in_offset, SEC_SIZE num_to_copy)
-{
-    RDKPerf perf("SecOpaqueBuffer_Copy");
-    return SecOpaqueBuffer_Copy(out, out_offset, in, in_offset, num_to_copy);
-}
 
 #ifdef ENABLE_OCDM_PROFILING
 #error ENABLE_OCDM_PROFILING

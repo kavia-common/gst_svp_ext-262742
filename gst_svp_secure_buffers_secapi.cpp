@@ -26,6 +26,9 @@
 #include <string.h>
 #include <stdint.h>
 
+#include "gst_svp_performance_secapi.h"
+
+#include "gst_svp_secure_buffers_secapi.h"
 #include "sec_security.h"       // SecAPI
 #include "gst_svp_meta.h"
 #include "gst_svp_meta_private.h"
@@ -36,7 +39,7 @@
 #include "sec_security_svp.h"
 #endif
 
-uint32_t svp_allocate_secure_buffers_v2_impl_default(void* pContext, void** ppInBuf, void** ppOutBuf, const uint8_t* pInData, const size_t nDataLen)
+uint32_t svp_allocate_secure_buffers_v2_secapi_impl(void* pContext, void** ppInBuf, void** ppOutBuf, const uint8_t* pInData, const size_t nDataLen)
 {
   SEC_SIZE                  nDataIn   = nDataLen;
   Sec_OpaqueBufferHandle*   pDataIn   = NULL;
@@ -111,7 +114,7 @@ uint32_t svp_allocate_secure_buffers_v2_impl_default(void* pContext, void** ppIn
   return 1;
 }
 
-uint32_t svp_release_secure_buffers_v2_impl_default(void* pContext, void* pInBuf, void* pOutBuf, uint8_t* pDataOut, size_t nDataOutMax)
+uint32_t svp_release_secure_buffers_v2_secapi_impl(void* pContext, void* pInBuf, void* pOutBuf, uint8_t* pDataOut, size_t nDataOutMax)
 {
   uint32_t retVal = 0;
 

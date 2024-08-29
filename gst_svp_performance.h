@@ -30,12 +30,6 @@
 // Redirect GstPerf to RDKPerf
 #define GstPerf RDKPerf
 
-extern "C" {
-#include <sec_security_datatype.h>
-#include <sec_security.h>
-}
-
-
 // Feature Control
 #define GST_SVP_PERF 1
 
@@ -44,14 +38,7 @@ extern "C" {
     //#define ENABLE_OCDM_PROFILING 1
 #endif
 
-
 #ifdef GST_SVP_PERF
-// Sec API Opaque Buffers
-#define SecOpaqueBuffer_Malloc(a, b) GstPerf_SecOpaqueBuffer_Malloc(a, b)
-#define SecOpaqueBuffer_Write(a, b, c, d) GstPerf_SecOpaqueBuffer_Write(a, b, c, d)
-#define SecOpaqueBuffer_Free(a) GstPerf_SecOpaqueBuffer_Free(a)
-#define SecOpaqueBuffer_Release(a, b) GstPerf_SecOpaqueBuffer_Release(a, b)
-#define SecOpaqueBuffer_Copy(a, b, c, d, e) GstPerf_SecOpaqueBuffer_Copy(a, b, c, d, e)
 
 #ifdef ENABLE_OCDM_PROFILING
 // OCDM
@@ -59,13 +46,6 @@ extern "C" {
 #endif // ENABLE_OCDM_PROFILING
 // Netflix
 #endif // GST_SVP_PERF
-
-// SecAPI Opaque Buffer Functions
-inline Sec_Result GstPerf_SecOpaqueBuffer_Malloc(SEC_SIZE bufLength, Sec_OpaqueBufferHandle **handle);
-inline Sec_Result GstPerf_SecOpaqueBuffer_Write(Sec_OpaqueBufferHandle *handle, SEC_SIZE offset, SEC_BYTE *data, SEC_SIZE length);
-inline Sec_Result GstPerf_SecOpaqueBuffer_Free(Sec_OpaqueBufferHandle *handle);
-inline Sec_Result GstPerf_SecOpaqueBuffer_Release(Sec_OpaqueBufferHandle *handle, Sec_ProtectedMemHandle **svpHandle);
-inline Sec_Result GstPerf_SecOpaqueBuffer_Copy(Sec_OpaqueBufferHandle *out, SEC_SIZE out_offset, Sec_OpaqueBufferHandle *in, SEC_SIZE in_offset, SEC_SIZE num_to_copy);
 
 #ifdef ENABLE_OCDM_PROFILING
 // OCDM Decrypt
