@@ -42,12 +42,14 @@ typedef struct AdapterEncryptedData_t {
   void * encryptedData;
   uint32_t encryptedDataSize;
   uint32_t preallocatedHandle;
+  const uint32_t * subsampleMap;
+  uint32_t subsampleMapCount;
 } AdapterEncryptedData;
 #ifdef __cplusplus
 };
 #endif
 
-const uint8_t ADAPTER_ENCRYPTED_DATA_HEADER[16] = {0x32, 0x92, 0xaa, 0x2c, 0x9e, 0x58, 0x4e, 0xa4, 0xa4, 0x64, 0xfd, 0xb7, 0xa1, 0xc2, 0x62, 0xe3};
+static const uint8_t ADAPTER_ENCRYPTED_DATA_HEADER[16] = {0x32, 0x92, 0xaa, 0x2c, 0x9e, 0x58, 0x4e, 0xa4, 0xa4, 0x64, 0xfd, 0xb7, 0xa1, 0xc2, 0x62, 0xe3};
 
 static inline void gst_svp_init_adapter_encrypted_data(AdapterEncryptedData* data)
 {
@@ -61,6 +63,8 @@ static inline void gst_svp_init_adapter_encrypted_data(AdapterEncryptedData* dat
     data->encryptedData = NULL;
     data->encryptedDataSize = 0;
     data->preallocatedHandle = 0;
+    data->subsampleMap = NULL;
+    data->subsampleMapCount = 0;
 }
 
 static inline int gst_svp_is_adapter_encrypted_data(void * data, size_t dataSize)
